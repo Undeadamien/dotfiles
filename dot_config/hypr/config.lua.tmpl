@@ -4,8 +4,11 @@ return {
     workspaces = {{ .workspaces }},
     chassis    = "{{ includeTemplate "chassis" .}}",
     colors = {
-        border = "{{ .colors.border }}",
+        accent = "{{ .colors.accent }}",
         bg      = "{{ .colors.bg }}",
         bg_alt  = "{{ .colors.bg_alt }}",
+        border = "{{ .colors.border }}",
+        color2  = "{{ .colors.color2 }}",
+        fg  = "{{ .colors.fg }}",
     },
 }

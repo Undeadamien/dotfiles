@@ -108,36 +108,17 @@ hl.bind(mainMod .. " + q", hl.dsp.exec_cmd("kitty"))
 hl.bind(mainMod .. " + SHIFT + n", hl.dsp.global("quickshell:notifications-history"))
 hl.bind(mainMod .. " + CTRL + n", hl.dsp.global("quickshell:notifications-dnd"))
 
-local function notify_volume()
-	return 'notify-send -t 2000 -h string:x-canonical-private-synchronous:volume -h int:transient:1 "Volume: '
-		.. "$(wpctl get-volume @DEFAULT_SINK@ | awk '{ printf \"%d%% %s\", $2*100, $3 }') "
-		.. '"'
-end
-hl.bind("code:121", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SINK@ toggle && " .. notify_volume()))
-hl.bind("code:122", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_SINK@ 5%- && " .. notify_volume()), { repeating = true })
-hl.bind("code:123", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_SINK@ 5%+ && " .. notify_volume()), { repeating = true })
+hl.bind("code:121", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SINK@ toggle"))
+hl.bind("code:122", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_SINK@ 5%-"), { repeating = true })
+hl.bind("code:123", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_SINK@ 5%+"), { repeating = true })
 
-local function notify_media()
-	return 'notify-send -t 2000 -h string:x-canonical-private-synchronous:media -h int:transient:1 "Media: '
-		.. '$(mpc status %state% | sed "s/.*/\\u&/")'
-		.. '"'
-end
-
-hl.bind(
-	"code:172",
-	hl.dsp.exec_cmd('if [ -z "$(mpc playlist)" ]; then mpc add / && mpc play; else mpc toggle; fi;' .. notify_media())
-)
+hl.bind("code:172", hl.dsp.exec_cmd('if [ -z "$(mpc playlist)" ]; then mpc add / && mpc play; else mpc toggle; fi'))
 hl.bind("code:171", hl.dsp.exec_cmd("mpc next"))
 hl.bind("code:144", hl.dsp.exec_cmd("mpc prev"))
-hl.bind("code:174", hl.dsp.exec_cmd("mpc stop && " .. notify_media()))
+hl.bind("code:174", hl.dsp.exec_cmd("mpc stop"))
 
-local function notify_brightness()
-	return 'notify-send -t 2000 -h string:x-canonical-private-synchronous:brightness -h int:transient:1 "Brightness: '
-		.. "$(brightnessctl -m --class=backlight | awk -F, '{print $4}') "
-		.. '"'
-end
-hl.bind("code:232", hl.dsp.exec_cmd("brightnessctl s 10%- && " .. notify_brightness()), { repeating = true })
-hl.bind("code:233", hl.dsp.exec_cmd("brightnessctl s 10%+ && " .. notify_brightness()), { repeating = true })
+hl.bind("code:232", hl.dsp.exec_cmd("brightnessctl s 10%-"), { repeating = true })
+hl.bind("code:233", hl.dsp.exec_cmd("brightnessctl s 10%+"), { repeating = true })
 hl.bind("code:107", hl.dsp.exec_cmd("~/.config/hypr/script/screenshot.sh"))
 
 hl.bind(mainMod .. " + f", hl.dsp.window.fullscreen({ mode = "maximized" }))
@@ -171,12 +152,6 @@ hl.bind(mainMod .. " + GRAVE", function()
 		end
 	end
 	hl.workspace_rule({ workspace = workspace.name, layout = next_layout })
-	hl.exec_cmd(
-		string.format(
-			'notify-send -t 2000 -h string:x-canonical-private-synchronous:layout -h int:transient:1 "Layout: %s"',
-			next_layout:lower():gsub("^%l", string.upper)
-		)
-	)
 end)
 
 hl.bind(
@@ -256,23 +231,18 @@ local allOpaqueRule = hl.window_rule({
 hl.bind(mainMod .. " + SHIFT + o", function()
 	local state = not allOpaqueRule:is_enabled()
 	allOpaqueRule:set_enabled(state)
-	hl.exec_cmd(
-		"notify-send -t 2000 -h string:x-canonical-private-synchronous:all_opaque -h int:transient:1 "
-			.. string.format("'Global Opacity: %s'", state and "Enabled" or "Disabled")
-	)
 end)
 
 hl.layer_rule({ match = { namespace = "rofi" }, dim_around = true })
 hl.layer_rule({ match = { namespace = "quickshell_bar" }, animation = "slide top" })
 hl.layer_rule({ match = { namespace = "quickshell_wallpaper" }, dim_around = true })
 
+-- hl.workspace_rule({ workspace = "f[1]", no_border = true })
+hl.window_rule({ match = { fullscreen = true }, border_color = config.colors.fg })
+
 hl.bind(mainMod .. " + t", function()
 	local state = hl.get_config("input.touchdevice.enabled")
 	hl.config({ input = { touchdevice = { enabled = not state } } })
-	hl.exec_cmd(
-		"notify-send -t 2000 -h string:x-canonical-private-synchronous:all_opaque -h int:transient:1 "
-			.. string.format("'Touchdevice: %s'", state and "Disabled" or "Enabled")
-	)
 end)
 
 --DUMMY
