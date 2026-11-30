@@ -69,7 +69,7 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
 # cd with fzf
-function fd() {
+function ff() {
     local selected="$(fzf --walker=file,dir,hidden --walker-skip=.cache,.local,node_modules,.git)"
     if [ -z "${selected}" ]; then return; fi
     selected="$(realpath "$selected")"
