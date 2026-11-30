@@ -2,6 +2,7 @@ packages:
   pacman:
     - android-file-transfer
     - awww
+    - base-devel
     - bat
     - bluez
     - bluez-utils
@@ -17,6 +18,7 @@ packages:
     - firefox
     - fzf
     - gamescope
+    - git
     - github-cli
     - glow
     - gtk-layer-shell
@@ -28,12 +30,15 @@ packages:
     - kitty
     - krita
     - lazygit
+    - libsecret
     - libvips
     - ly
     - mpc
     - mpd
     - mpv
     - neovim
+    - nodejs
+    - npm
     - noto-fonts-cjk
     - noto-fonts-emoji
     - pavucontrol
