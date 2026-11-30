@@ -19,7 +19,7 @@ hl.on("hyprland.start", function()
 	hl.timer(function()
 		hl.exec_cmd("[workspace 1 silent] kitty")
 	end, { timeout = 2000, type = "oneshot" })
-	hl.exec_cmd("[workspace 5 silent] discord --start-minimized")
+	hl.exec_cmd("[workspace " .. config.workspaces .. " silent] discord --start-minimized")
 end)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
@@ -247,7 +247,7 @@ end)
 
 --DUMMY
 hl.bind(mainMod .. " + SHIFT + b", function()
-	hl.exec_cmd("quickshell -c dummy")
+	hl.exec_cmd("quickshell --no-duplicate -c dummy")
 end)
 hl.window_rule({
 	match = { title = "quickshell_dummy" },
