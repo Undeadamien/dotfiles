@@ -11,7 +11,7 @@ QtObject {
     readonly property color border: "{{ .colors.border }}"
     readonly property color failure: "{{ .colors.color1 }}"
 
-    readonly property int gaps: 8
+    readonly property int gaps: {{ .gaps }}
 
     readonly property int workspaces: {{ .workspaces }}
 
@@ -24,7 +24,7 @@ QtObject {
     readonly property QtObject font: QtObject {
         readonly property bool bold: true
         readonly property int size: 12
-        readonly property string family: "DepartureMono Nerd Font"
-        readonly property string familyPropo: "DepartureMono Nerd Font Propo"
+        readonly property string family: "{{ .font }}"
+        readonly property string familyPropo: "{{ .font_propo }}"
     }
 }
