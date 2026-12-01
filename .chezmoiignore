@@ -1,3 +1,5 @@
 README.md
 assets/
 nohup.out
+**/__pycache__
+**/*.pyc
