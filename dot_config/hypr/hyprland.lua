@@ -237,8 +237,11 @@ hl.layer_rule({ match = { namespace = "rofi" }, dim_around = true })
 hl.layer_rule({ match = { namespace = "quickshell_bar" }, animation = "slide top" })
 hl.layer_rule({ match = { namespace = "quickshell_wallpaper" }, dim_around = true })
 
--- hl.workspace_rule({ workspace = "f[1]", no_border = true })
-hl.window_rule({ match = { fullscreen = true }, border_color = config.colors.fg })
+hl.workspace_rule({
+	workspace = "f[1]",
+	gaps_out = 0,
+	no_border = true,
+})
 
 hl.bind(mainMod .. " + t", function()
 	local state = hl.get_config("input.touchdevice.enabled")
