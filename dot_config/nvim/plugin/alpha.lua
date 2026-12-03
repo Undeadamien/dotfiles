@@ -3,6 +3,7 @@ local dashboard = require("alpha.themes.dashboard")
 
 local timer
 local step = 1
+local interval = 500
 
 local frames = {
 	{
@@ -108,6 +109,9 @@ local function stop_timer()
 	timer = nil
 end
 local function start_timer()
+	if vim.bo.filetype ~= "alpha" then
+		return
+	end
 	stop_timer()
 	timer = vim.uv.new_timer()
 	if not timer then
@@ -115,7 +119,7 @@ local function start_timer()
 	end
 	timer:start(
 		0,
-		400,
+		interval,
 		vim.schedule_wrap(function()
 			if vim.bo.filetype ~= "alpha" then
 				stop_timer()
@@ -128,11 +132,9 @@ local function start_timer()
 	)
 end
 
-vim.api.nvim_create_autocmd("User", {
-	pattern = "AlphaReady",
+vim.api.nvim_create_autocmd({ "BufEnter", "BufWinEnter", "VimEnter" }, {
 	callback = start_timer,
 })
-vim.api.nvim_create_autocmd("User", {
-	pattern = "AlphaClosed",
+vim.api.nvim_create_autocmd({ "BufLeave" }, {
 	callback = stop_timer,
 })
