@@ -54,16 +54,28 @@ Label {
         bodyMarkupSupported: true
         actionsSupported: true
         imageSupported: false
+        persistenceSupported: true
 
         onNotification: notification => {
-            notification.tracked = true;
+            notification.tracked = !notification.transient;
             notification.closed.connect(() => root.removePopup(notification));
 
             const critical = notification.urgency === NotificationUrgency.Critical;
             if (history.visible)
                 return;
-            if (!root.dnd || critical)
-                root.popups = [...root.popups, notification];
+            if (!root.dnd || critical) {
+                const syncKey = (n) => {
+                    const h = n.hints || {};
+                    const sync = h["x-canonical-private-synchronous"] || h["synchronous"] || h["stack_tag"] || "";
+                    return sync ? `sync\u0000${n.appName}\u0000${sync}` : "";
+                };
+                const contentKey = (n) => `${n.appName}\u0000${n.summary}\u0000${n.body}`;
+                const key = (n) => syncKey(n) || contentKey(n);
+                const k = key(notification);
+                const next = root.popups.filter(p => key(p) !== k);
+                next.push(notification);
+                root.popups = next.length > 5 ? next.slice(next.length - 5) : next;
+            }
         }
     }
 
@@ -107,8 +119,13 @@ Label {
             }
 
             Timer {
-                running: card.toast && !card.critical
-                interval: card.modelData.expireTimeout > 0 ? card.modelData.expireTimeout * 1000 : 5000
+                running: card.toast
+                interval: {
+                    const t = card.modelData.expireTimeout;
+                    if (t > 0)
+                        return t * 1000;
+                    return card.critical ? 10000 : 5000;
+                }
                 onTriggered: root.removePopup(card.modelData)
             }
 
@@ -194,7 +211,8 @@ Label {
                                 hoverEnabled: true
                                 onClicked: {
                                     parent.modelData.invoke();
-                                    root.removePopup(card.modelData);
+                                    if (!card.modelData.resident)
+                                        root.removePopup(card.modelData);
                                 }
                             }
                         }
@@ -270,7 +288,7 @@ Label {
         visible: false
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
-        screen: root.QsWindow.window.screen
+        screen: root.QsWindow.window ? root.QsWindow.window.screen : null
 
         WlrLayershell.namespace: "quickshell_notifications_history"
         WlrLayershell.layer: WlrLayer.Overlay
@@ -300,7 +318,7 @@ Label {
             width: 320
             height: Math.min(header.height + Config.gaps * 3 + Math.max(list.contentHeight, 24), 480)
             x: Math.max(margin, Math.min(history.anchorX - width / 2, history.width - width - margin))
-            y: root.QsWindow.window.height + Config.gaps
+            y: (root.QsWindow.window ? root.QsWindow.window.height : 0) + Config.gaps
             color: Config.bg
             border.color: Config.border
             border.width: 1
