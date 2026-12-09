@@ -5,6 +5,7 @@ export PATH="${HOME}/.local/bin:${PATH}"
 
 # General
 setopt rmstarsilent
+setopt autocd
 
 # Neovim config
 export EDITOR="nvim"
@@ -63,10 +64,24 @@ zle -N zle-line-init _vi-cursor
 # Prompt
 eval "$(starship init zsh)"
 
-# Nvm
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+# Node
+typeset -ga __lazyLoadLabels=(node npm npx nvm)
+__load-nvm() {
+    export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+    [ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
+    [ -s "$NVM_DIR/bash_completion" ] && source "$NVM_DIR/bash_completion"
+}
+__work() {
+    for label in "${__lazyLoadLabels[@]}"; do
+        unset -f $label
+    done
+    unset -v __lazyLoadLabels
+    __load-nvm
+    unset -f __load-nvm __work
+}
+for label in "${__lazyLoadLabels[@]}"; do
+    eval "$label() { __work; $label \$@; }"
+done
 
 # cd with fzf
 function ff() {
