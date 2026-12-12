@@ -11,11 +11,10 @@ Label {
     id: root
 
     property bool dnd: false
-    property var popups: []
     property double lastClosed: 0
     readonly property int count: server.trackedNotifications.values.length
 
-    text: root.count > 0 ? "<!>" : "<->"
+    text: root.count ? "<!>" : "<->"
     color: root.dnd ? Config.border : Config.fg
 
     font {
@@ -24,8 +23,14 @@ Label {
         pixelSize: Config.font.size
     }
 
+    ListModel {
+        id: popupModel
+    }
+
     function removePopup(n) {
-        popups = popups.filter(p => p !== n);
+        for (let i = popupModel.count - 1; i >= 0; i--)
+            if (popupModel.get(i).modelData === n)
+                popupModel.remove(i);
     }
 
     function openHistory() {
@@ -56,26 +61,49 @@ Label {
         imageSupported: false
         persistenceSupported: true
 
-        onNotification: notification => {
-            notification.tracked = !notification.transient;
-            notification.closed.connect(() => root.removePopup(notification));
+        onNotification: n => {
+            n.tracked = true;
+            n.closed.connect(() => root.removePopup(n));
 
-            const critical = notification.urgency === NotificationUrgency.Critical;
-            if (history.visible)
+            const sync = x => {
+                const h = x.hints || {};
+                for (const k of ["x-canonical-private-synchronous", "synchronous", "stack_tag", "x-dunst-stack-tag"])
+                    if (h[k])
+                        return String(h[k]);
+                return "";
+            };
+            const key = sync(n);
+            const same = x => x !== n && key && x.appName === n.appName && sync(x) === key;
+            const dropDupes = () => {
+                if (key)
+                    for (const t of [...server.trackedNotifications.values])
+                        if (same(t))
+                            t.dismiss();
+            };
+            const suppressed = history.visible || (root.dnd && n.urgency !== NotificationUrgency.Critical);
+
+            for (let i = 0; i < popupModel.count; i++) {
+                const old = popupModel.get(i).modelData;
+                if (!same(old))
+                    continue;
+                popupModel.set(i, {
+                    modelData: n
+                }); // update in place (no blink)
+                old.dismiss();
+                dropDupes();
+                if (suppressed)
+                    root.removePopup(n);
                 return;
-            if (!root.dnd || critical) {
-                const syncKey = (n) => {
-                    const h = n.hints || {};
-                    const sync = h["x-canonical-private-synchronous"] || h["synchronous"] || h["stack_tag"] || "";
-                    return sync ? `sync\u0000${n.appName}\u0000${sync}` : "";
-                };
-                const contentKey = (n) => `${n.appName}\u0000${n.summary}\u0000${n.body}`;
-                const key = (n) => syncKey(n) || contentKey(n);
-                const k = key(notification);
-                const next = root.popups.filter(p => key(p) !== k);
-                next.push(notification);
-                root.popups = next.length > 5 ? next.slice(next.length - 5) : next;
             }
+
+            dropDupes();
+            if (suppressed)
+                return;
+            popupModel.append({
+                modelData: n
+            });
+            while (popupModel.count > 5)
+                popupModel.remove(0);
         }
     }
 
@@ -119,15 +147,20 @@ Label {
             }
 
             Timer {
+                id: popupTimer
                 running: card.toast
                 interval: {
-                    const t = card.modelData.expireTimeout;
-                    if (t > 0)
-                        return t * 1000;
-                    return card.critical ? 10000 : 5000;
+                    const t = Number(card.modelData.expireTimeout);
+                    return t > 0 ? t : (card.critical ? 10000 : 5000);
                 }
-                onTriggered: root.removePopup(card.modelData)
+                onTriggered: {
+                    root.removePopup(card.modelData);
+                    card.modelData.expire();
+                }
             }
+
+            // Restart timeout when a sync notification updates the same card.
+            onModelDataChanged: popupTimer.restart()
 
             ColumnLayout {
                 id: col
@@ -223,7 +256,7 @@ Label {
     }
 
     PanelWindow {
-        visible: root.popups.length > 0
+        visible: popupModel.count > 0
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         implicitWidth: 320
@@ -258,19 +291,9 @@ Label {
             height: contentHeight
             interactive: false
             spacing: Config.gaps
-            model: ScriptModel {
-                values: root.popups
-            }
+            model: popupModel
             delegate: cardDelegate
 
-            add: Transition {
-                NumberAnimation {
-                    property: "opacity"
-                    from: 0
-                    to: 1
-                    duration: 120
-                }
-            }
             displaced: Transition {
                 NumberAnimation {
                     property: "y"
@@ -300,9 +323,8 @@ Label {
             right: true
         }
 
-        onVisibleChanged: {
-            root.popups = [];
-        }
+        onVisibleChanged: if (visible)
+            popupModel.clear()
 
         MouseArea {
             anchors.fill: parent

@@ -31,6 +31,7 @@ packages:
     - krita
     - lazygit
     - libsecret
+    - libnotify
     - libvips
     - ly
     - mpc
