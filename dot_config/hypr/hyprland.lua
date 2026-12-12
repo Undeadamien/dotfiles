@@ -230,6 +230,7 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 hl.window_rule({ match = { class = "krita" }, opacity = "1 override" })
+hl.window_rule({ match = { class = "PenTablet" }, workspace = config.workspaces .. " silent" })
 hl.window_rule({ match = { title = ".*YouTube.*" }, opacity = "1 override" })
 hl.window_rule({ match = { title = "mpv.*" }, opacity = "1 override" })
 
