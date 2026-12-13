@@ -94,7 +94,7 @@ dashboard.config.layout = {
 		opts = { position = "v_center" },
 	},
 }
-dashboard.config.opts = { noautocmd = true, position = "v_center" }
+dashboard.config.opts = { noautocmd = false, position = "v_center" }
 
 alpha.setup(dashboard.config)
 
@@ -137,4 +137,11 @@ vim.api.nvim_create_autocmd({ "BufEnter", "BufWinEnter", "VimEnter" }, {
 })
 vim.api.nvim_create_autocmd({ "BufLeave" }, {
 	callback = stop_timer,
+})
+vim.api.nvim_create_autocmd({ "FileType" }, {
+	callback = function()
+		if vim.bo.filetype == "alpha" then
+			start_timer()
+		end
+	end,
 })
