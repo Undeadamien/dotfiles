@@ -11,8 +11,28 @@ set -g prompt-cursor-colour "{{ .colors.accent }}"
 set -g prompt-cursor-style bar
 set -g prompt-command-cursor-style block
 
-set -g dark-theme-dark-grey black
-set -g light-theme-dark-grey black
+set -g dark-theme-black "{{ .colors.color0 }}"
+set -g dark-theme-white "{{ .colors.fg }}"
+set -g dark-theme-light-grey "{{ .colors.color7 }}"
+set -g dark-theme-dark-grey "{{ .colors.bg }}"
+set -g dark-theme-green "{{ .colors.color2 }}"
+set -g dark-theme-yellow "{{ .colors.color3 }}"
+set -g dark-theme-red "{{ .colors.color1 }}"
+set -g dark-theme-blue "{{ .colors.color4 }}"
+set -g dark-theme-cyan "{{ .colors.color6 }}"
+set -g dark-theme-magenta "{{ .colors.color5 }}"
+
+set -g light-theme-black "{{ .colors.color0 }}"
+set -g light-theme-white "{{ .colors.fg }}"
+set -g light-theme-light-grey "{{ .colors.color7 }}"
+set -g light-theme-dark-grey "{{ .colors.bg }}"
+set -g light-theme-green "{{ .colors.color2 }}"
+set -g light-theme-yellow "{{ .colors.color3 }}"
+set -g light-theme-red "{{ .colors.color1 }}"
+set -g light-theme-blue "{{ .colors.color4 }}"
+set -g light-theme-cyan "{{ .colors.color6 }}"
+set -g light-theme-magenta "{{ .colors.color5 }}"
+
 set -g status on
 set -g status-interval 1
 set -g status-style bg={{ .colors.bg }},fg={{ .colors.fg }}
