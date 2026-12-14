@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls.Fusion
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Services.Mpris
 import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
@@ -56,6 +57,12 @@ PanelWindow {
             family: Config.font.familyPropo
             pixelSize: Config.font.size
         }
+    }
+
+    GlobalShortcut {
+        name: "bar-visibility"
+        description: "Toggle bar visibility"
+        onPressed: root.visible = !root.visible
     }
 
     RowLayout {

@@ -107,6 +107,7 @@ hl.bind(mainMod .. " + w", hl.dsp.exec_cmd("rofi -show window"))
 hl.bind(mainMod .. " + q", hl.dsp.exec_cmd("kitty"))
 hl.bind(mainMod .. " + SHIFT + n", hl.dsp.global("quickshell:notifications-history"))
 hl.bind(mainMod .. " + CTRL + n", hl.dsp.global("quickshell:notifications-dnd"))
+hl.bind(mainMod .. " + B", hl.dsp.global("quickshell:bar-visibility"))
 
 local function notify_volume()
 	return [[notify-send -t 2000 -h string:x-canonical-private-synchronous:volume -h int:transient:1 "Volume: $(wpctl get-volume @DEFAULT_SINK@ | awk '{printf "%d%% %s", $2*100, $3}')"]]
