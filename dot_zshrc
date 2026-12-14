@@ -24,6 +24,9 @@ export FZF_DEFAULT_OPTS="
     --preview '~/.config/fzf/fzf-preview.sh {}' \
     --preview-window=right:50%
 "
+if [ -f ~/.config/fzf/colors.sh ]; then
+    source ~/.config/fzf/colors.sh
+fi
 #todo: configure fzf-tab: https://github.com/Aloxaf/fzf-tab?tab=readme-ov-file#configure
 
 # History
