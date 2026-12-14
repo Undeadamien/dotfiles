@@ -19,17 +19,20 @@ export FZF_DEFAULT_OPTS="
     --ansi \
     --smart-case \
     --scheme=path \
-    --border \
+    --list-border=sharp \
+    --input-border=sharp \
+    --header-border=sharp \
+    --footer-border=sharp \
+    --padding=0,1 \
     --height 40% --min-height 20 \
     --preview '~/.config/fzf/fzf-preview.sh {}' \
-    --preview-window=right:50%
+    --preview-window=right:50%,border-sharp
 "
 if [ -f ~/.config/fzf/colors.sh ]; then
     source ~/.config/fzf/colors.sh
 fi
-# Fzf-tab completion
+# Fzf-tab completion (colors are set in ~/.config/fzf/colors.sh)
 zstyle ':completion:*' menu no
-zstyle ':fzf-tab:*' use-fzf-default-opts yes
 
 # History
 HISTFILE=~/.histfile

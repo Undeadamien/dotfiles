@@ -16,3 +16,22 @@ export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS \
   --color=label:{{ .colors.fg }} \
   --color=query:{{ .colors.fg }} \
   --color=gutter:{{ .colors.bg }}"
+
+# Fzf-tab completion (colors only; borderless)
+zstyle ':fzf-tab:*' fzf-flags \
+  --color=bg:{{ .colors.bg }} \
+  --color=bg+:{{ .colors.bg_mid }} \
+  --color=fg:{{ .colors.fg }} \
+  --color=fg+:{{ .colors.fg }} \
+  --color=hl:{{ .colors.accent }} \
+  --color=hl+:{{ .colors.accent }} \
+  --color=info:{{ .colors.color7 }} \
+  --color=border:{{ .colors.border }} \
+  --color=prompt:{{ .colors.accent }} \
+  --color=pointer:{{ .colors.accent }} \
+  --color=marker:{{ .colors.color2 }} \
+  --color=spinner:{{ .colors.color4 }} \
+  --color=header:{{ .colors.color7 }} \
+  --color=label:{{ .colors.fg }} \
+  --color=query:{{ .colors.fg }} \
+  --color=gutter:{{ .colors.bg }}
