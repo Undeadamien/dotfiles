@@ -97,7 +97,7 @@ hl.animation({ leaf = "windows", enabled = true, speed = 3, bezier = "fast", sty
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 5, bezier = "fast", style = "slide" })
 hl.animation({ leaf = "border", enabled = true, speed = 2, bezier = "fast" })
 hl.animation({ leaf = "fade", enabled = true, speed = 2, bezier = "fast" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 3, bezier = "fast", style = "slide" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 2.5, bezier = "fast", style = "slidevert" })
 hl.animation({ leaf = "layers", enabled = true, speed = 5, bezier = "fast", style = "fade" })
 
 hl.bind(mainMod .. " + e", hl.dsp.exec_cmd("rofi -show drun"))
