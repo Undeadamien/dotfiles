@@ -1,18 +1,14 @@
+import "common"
 import QtQuick
 import QtQuick.Controls.Fusion
-import Quickshell
-import "common"
 
 Label {
+    id: root
+
     property var date: new Date()
 
     color: Config.fg
-    text: {
-        const hours = date.getHours().toString().padStart(2, '0');
-        const minutes = date.getMinutes().toString().padStart(2, '0');
-        return `${hours}:${minutes}`;
-    }
-
+    text: String(date.getHours()).padStart(2, '0') + ":" + String(date.getMinutes()).padStart(2, '0')
     font {
         bold: true
         family: Config.font.familyPropo
@@ -20,9 +16,9 @@ Label {
     }
 
     Timer {
+        interval: 1000
         running: true
         repeat: true
-        interval: 1000
-        onTriggered: date = new Date()
+        onTriggered: root.date = new Date()
     }
 }

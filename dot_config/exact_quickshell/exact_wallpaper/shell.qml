@@ -11,9 +11,8 @@ PanelWindow {
     id: window
 
     function setWallpaper(url) {
-        var path = url.toString().replace("file://", "");
-        var current = Config.wallpaperCurrent;
-        Quickshell.execDetached(["bash", "-c", "ln -sf \"" + path + "\" \"" + current + "\" && " + "awww img \"" + current + "\" --transition-duration 8 --transition-type fade --transition-fps 30"]);
+        const path = String(url).replace("file://", "");
+        Quickshell.execDetached(["bash", "-c", `ln -sf "${path}" "${Config.wallpaperCurrent}" && awww img "${Config.wallpaperCurrent}" --transition-duration 8 --transition-type fade --transition-fps 30`]);
     }
 
     color: "#80000000"
@@ -30,7 +29,6 @@ PanelWindow {
 
     SoundEffect {
         id: player
-
         source: "file://" + Config.clickSound
     }
 
@@ -51,60 +49,41 @@ PanelWindow {
         readonly property string thumbDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/hypr/wallpaper-thumbs"
 
         function refreshDeck() {
-            if (folderModel.count === 0 || !root.thumbsReady)
+            const count = folderModel.count;
+            if (!count || !root.thumbsReady)
                 return;
 
-            var indices = Array.from({
-                "length": folderModel.count
-            }, (_, i) => {
-                return i;
-            });
-            for (var i = indices.length - 1; i > 0; i--) {
-                var j = Math.floor(Math.random() * (i + 1));
+            const indices = Array.from({
+                length: count
+            }, (_, i) => i);
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
                 [indices[i], indices[j]] = [indices[j], indices[i]];
             }
-            var urls = [];
-            var thumbs = [];
-            for (var i = 0; i < folderModel.count; i++) {
-                var url = folderModel.get(indices[i], "fileUrl");
-                urls.push(url);
-                thumbs.push("file://" + root.thumbDir + "/" + url.toString().split("/").pop());
-            }
-            root.allUrls = urls;
-            root.allThumbs = thumbs;
-            root.visibleCount = Math.min(folderModel.count, root.deckSlots);
-        }
-
-        function isCardVisible(idx) {
-            return Math.abs(idx - root.centerIndex) <= root.visibleRadius;
+            root.allUrls = indices.map(i => folderModel.get(i, "fileUrl"));
+            root.allThumbs = root.allUrls.map(url => `file://${root.thumbDir}/${String(url).split("/").pop()}`);
+            root.visibleCount = Math.min(count, root.deckSlots);
         }
 
         function navigate(dir) {
-            var total = root.allUrls.length;
-            if (total === 0)
+            const total = root.allUrls.length;
+            if (!total)
                 return;
 
-            for (var i = 0; i < root.visibleCount; i++) {
-                var card = cardRepeater.itemAt(i);
-                if (card)
-                    card.captureOld();
-            }
-            root.currentIndex = ((root.currentIndex + dir) % total + total) % total;
-            for (var i = 0; i < root.visibleCount; i++) {
-                var card = cardRepeater.itemAt(i);
-                if (card)
-                    card.startSlide(dir);
-            }
+            for (let i = 0; i < root.visibleCount; i++)
+                cardRepeater.itemAt(i)?.captureOld();
+            root.currentIndex = (root.currentIndex + dir + total) % total;
+            for (let i = 0; i < root.visibleCount; i++)
+                cardRepeater.itemAt(i)?.startSlide();
             player.stop();
             player.play();
         }
 
         function confirmWallpaper() {
-            var total = root.allUrls.length;
-            if (total === 0)
+            const urls = root.allUrls;
+            if (!urls.length)
                 return;
-
-            var middleUrl = root.allUrls[(root.currentIndex + Math.floor(root.visibleCount / 2)) % total];
+            const middleUrl = urls[(root.currentIndex + root.centerIndex) % urls.length];
             if (middleUrl)
                 window.setWallpaper(middleUrl);
         }
@@ -113,6 +92,7 @@ PanelWindow {
         focus: true
         anchors.fill: parent
         Component.onCompleted: forceActiveFocus()
+
         Keys.onPressed: event => {
             switch (event.key) {
             case Qt.Key_H:
@@ -169,19 +149,16 @@ PanelWindow {
 
             Repeater {
                 id: cardRepeater
-
                 model: root.visibleCount
 
-                delegate: Item {
+                delegate: Rectangle {
                     function captureOld() {
                         if (bg.status === Image.Ready)
                             fg.source = bg.source;
                     }
-
-                    function startSlide(dir) {
+                    function startSlide() {
                         if (fg.source === "")
                             return;
-
                         fg.opacity = 1;
                         fgFadeAnim.start();
                     }
@@ -189,79 +166,65 @@ PanelWindow {
                     width: root.cardWidth
                     height: root.cardHeight
                     antialiasing: true
-                    opacity: root.isCardVisible(index) ? 1 : 0
-
-                    Item {
-                        anchors.fill: parent
-                        clip: true
-                        antialiasing: true
-
-                        Rectangle {
-                            anchors.fill: parent
-                            color: "black"
-                        }
-
-                        Image {
-                            id: bg
-
-                            anchors.fill: parent
-                            source: root.allThumbs.length > 0 ? root.allThumbs[(root.currentIndex + index) % root.allThumbs.length] : ""
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            smooth: true
-                            cache: true
-                            sourceSize.width: root.cardWidth * 2
-                            sourceSize.height: root.cardHeight * 2
-                            opacity: bg.status === Image.Ready ? 1 : 0
-
-                            Behavior on opacity {
-                                NumberAnimation {
-                                    duration: 100
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-                        }
-
-                        Image {
-                            id: fg
-
-                            anchors.fill: parent
-                            source: ""
-                            fillMode: Image.PreserveAspectCrop
-                            smooth: true
-                            cache: true
-                            sourceSize.width: root.cardWidth * 2
-                            sourceSize.height: root.cardHeight * 2
-                            opacity: 0
-
-                            NumberAnimation {
-                                id: fgFadeAnim
-
-                                target: fg
-                                property: "opacity"
-                                to: 0
-                                duration: 100
-                                easing.type: Easing.OutCubic
-                                onRunningChanged: {
-                                    if (!running)
-                                        fg.source = "";
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            color: "transparent"
-                            border.color: Config.border
-                            border.width: 1
-                        }
-                    }
+                    color: "black"
+                    clip: true
+                    opacity: Math.abs(index - root.centerIndex) <= root.visibleRadius ? 1 : 0
 
                     Behavior on opacity {
                         NumberAnimation {
                             duration: 200
                             easing.type: Easing.OutCubic
                         }
+                    }
+
+                    Image {
+                        id: bg
+                        anchors.fill: parent
+                        source: root.allThumbs.length > 0 ? root.allThumbs[(root.currentIndex + index) % root.allThumbs.length] : ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        smooth: true
+                        cache: true
+                        sourceSize.width: root.cardWidth * 2
+                        sourceSize.height: root.cardHeight * 2
+                        opacity: status === Image.Ready ? 1 : 0
+
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: 100
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                    }
+
+                    Image {
+                        id: fg
+                        anchors.fill: parent
+                        source: ""
+                        fillMode: Image.PreserveAspectCrop
+                        smooth: true
+                        cache: true
+                        sourceSize.width: root.cardWidth * 2
+                        sourceSize.height: root.cardHeight * 2
+                        opacity: 0
+
+                        NumberAnimation {
+                            id: fgFadeAnim
+                            target: fg
+                            property: "opacity"
+                            to: 0
+                            duration: 100
+                            easing.type: Easing.OutCubic
+                            onRunningChanged: if (!running)
+                                fg.source = ""
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        color: "transparent"
+                        border.color: Config.border
+                        border.width: 1
                     }
                 }
             }

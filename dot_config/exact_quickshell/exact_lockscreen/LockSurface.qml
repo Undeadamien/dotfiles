@@ -74,11 +74,7 @@ Rectangle {
             property var date: new Date()
 
             color: Config.fg
-            text: {
-                const hours = this.date.getHours().toString().padStart(2, '0');
-                const minutes = this.date.getMinutes().toString().padStart(2, '0');
-                return `${hours}-${minutes}`;
-            }
+            text: String(date.getHours()).padStart(2, '0') + "-" + String(date.getMinutes()).padStart(2, '0')
             Layout.alignment: Qt.AlignHCenter
 
             font {

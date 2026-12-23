@@ -15,8 +15,7 @@ Scope {
     function tryUnlock() {
         if (currentText === "")
             return;
-
-        root.unlockInProgress = true;
+        unlockInProgress = true;
         pam.start();
     }
 
@@ -32,7 +31,7 @@ Scope {
                 this.respond(root.currentText);
         }
         onCompleted: result => {
-            if (result == PamResult.Success) {
+            if (result === PamResult.Success) {
                 root.unlocked();
             } else {
                 root.currentText = "";

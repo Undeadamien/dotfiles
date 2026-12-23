@@ -32,21 +32,19 @@ PanelWindow {
 
     Rectangle {
         height: 2
+        color: Config.border
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        border.color: Config.border
-        border.width: 1
     }
 
     Rectangle {
-        opacity: 0.8
         height: 1
+        opacity: 0.8
+        color: Config.bg
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        border.color: Config.bg
-        border.width: 1
     }
 
     component Sep: Label {
@@ -69,17 +67,17 @@ PanelWindow {
         anchors.left: parent.left
         anchors.leftMargin: 8
         anchors.verticalCenter: parent.verticalCenter
-        spacing: spacing_
+        spacing: root.spacing_
 
         ModuleDate {}
         Sep {}
         ModuleTime {}
         Sep {
-            visible: hasMpd
+            visible: root.hasMpd
         }
         Loader {
-            active: hasMpd
-            visible: hasMpd
+            active: root.hasMpd
+            visible: root.hasMpd
             sourceComponent: ModuleMpris {}
         }
     }
@@ -95,21 +93,19 @@ PanelWindow {
         anchors.right: parent.right
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
-        spacing: spacing_
+        spacing: root.spacing_
 
-        ModuleSystemTray {
-            parentwindow: root
-        }
+        ModuleSystemTray {}
         Sep {
-            visible: hasTray
+            visible: root.hasTray
         }
         Loader {
-            active: hasBattery
-            visible: hasBattery
+            active: root.hasBattery
+            visible: root.hasBattery
             sourceComponent: ModuleBattery {}
         }
         Sep {
-            visible: hasBattery
+            visible: root.hasBattery
         }
         ModuleVolume {}
         Sep {}

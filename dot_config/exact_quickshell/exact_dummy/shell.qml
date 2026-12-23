@@ -4,9 +4,7 @@ import Quickshell
 
 Window {
     visible: true
-    color: 'transparent'
-    onClosing: {
-        Qt.quit();
-    }
+    color: "transparent"
     title: "quickshell_dummy"
+    onClosing: Qt.quit()
 }
